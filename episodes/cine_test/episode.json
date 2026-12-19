@@ -1,0 +1,63 @@
+{
+  "title": "GROWTHx Cinematic Test (14s — Wojak Wisdom + PsychToons Punchline)",
+  "width": 1920,
+  "height": 1080,
+  "fps": 24,
+  "grain": 0.018,
+  "vignette": 0.30,
+  "duration": 14.0,
+  "audio": {
+    "voice": "audio/voice.mp3",
+    "words": "audio/words.json",
+    "music": "assets/backgrounds/ambient_pad.wav",
+    "music_volume": 0.22,
+    "sfx_volume": 0.48
+  },
+  "cuts": [
+    {
+      "start": 0.0,
+      "fallback_start": 0.0,
+      "style": "narrative",
+      "image": "frames/cut1_desk_2am.png",
+      "camera": "zoom_in",
+      "zoom_amount": 0.065,
+      "text": {
+        "value": "2:00 AM",
+        "at": 0.35,
+        "fallback_delay": 0.35,
+        "pos": "top",
+        "color": "orange",
+        "size": 96,
+        "sfx": "pop"
+      }
+    },
+    {
+      "start": "say:when morning hits",
+      "fallback_start": 4.8,
+      "style": "narrative",
+      "image": "frames/cut2_bed_hd.png",
+      "camera": "pan_right",
+      "zoom_amount": 0.055
+    },
+    {
+      "start": "say:you don't need",
+      "fallback_start": 10.0,
+      "style": "punchline",
+      "image": "frames/cut3_alarm_6am.png",
+      "camera": "alarm_shake",
+      "zoom_amount": 0.06,
+      "sfx": [
+        { "name": "alarm", "at": 0.05 }
+      ],
+      "text": {
+        "value": "JUST START",
+        "at": "say:just start",
+        "fallback_delay": 1.8,
+        "pos": "bottom",
+        "color": "yellow",
+        "size": 124,
+        "sfx": "thud"
+      }
+    }
+  ]
+}

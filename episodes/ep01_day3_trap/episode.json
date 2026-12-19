@@ -1,0 +1,345 @@
+{
+  "title": "Why You Always Quit After Day 3 (Train Your Brain)",
+  "width": 1920,
+  "height": 1080,
+  "fps": 24,
+  "grain": 0.018,
+  "vignette": 0.30,
+  "duration": 245.0,
+  "audio": {
+    "voice": "audio/voice.mp3",
+    "words": "audio/words.json",
+    "music": "assets/backgrounds/ambient_pad.wav",
+    "music_volume": 0.22,
+    "sfx_volume": 0.45
+  },
+  "cuts": [
+    {
+      "start": 0.0,
+      "fallback_start": 0.0,
+      "style": "narrative",
+      "image": "frames/01_desk_2am.png",
+      "camera": "zoom_in",
+      "zoom_amount": 0.08,
+      "text": {
+        "value": "2:00 AM",
+        "at": 0.25,
+        "fallback_delay": 0.25,
+        "pos": "top_left",
+        "color": "white",
+        "size": 92,
+        "sfx": "pop"
+      }
+    },
+    {
+      "start": "say:you open a notebook",
+      "fallback_start": 3.0,
+      "style": "narrative",
+      "image": "frames/01_desk_2am.png",
+      "crop_focus": [0.62, 0.55, 1.32],
+      "camera": "zoom_in",
+      "zoom_amount": 0.08
+    },
+    {
+      "start": "say:then 6 am hits",
+      "fallback_start": 12.0,
+      "style": "punchline",
+      "image": "frames/03_alarm_6am.png",
+      "camera": "alarm_shake",
+      "zoom_amount": 0.07,
+      "sfx": [{ "name": "alarm", "at": 0.05 }],
+      "text": {
+        "value": "6:00 AM",
+        "at": 0.2,
+        "fallback_delay": 0.2,
+        "pos": "bottom",
+        "color": "yellow",
+        "size": 116,
+        "sfx": "thud"
+      }
+    },
+    {
+      "start": "say:your eyes open",
+      "fallback_start": 14.8,
+      "style": "narrative",
+      "image": "frames/02_bed_hd.png",
+      "camera": "zoom_in",
+      "zoom_amount": 0.085
+    },
+    {
+      "start": "say:you reach for your phone",
+      "fallback_start": 20.0,
+      "style": "narrative",
+      "image": "frames/02_bed_hd.png",
+      "crop_focus": [0.36, 0.44, 1.38],
+      "camera": "zoom_in",
+      "zoom_amount": 0.08
+    },
+    {
+      "start": "say:and by day three",
+      "fallback_start": 25.5,
+      "style": "narrative",
+      "image": "frames/05_cold_tuesday.png",
+      "camera": "zoom_in",
+      "zoom_amount": 0.08,
+      "text": {
+        "value": "DAY THREE",
+        "at": "say:day three",
+        "fallback_delay": 0.4,
+        "pos": "top_right",
+        "color": "red",
+        "size": 102,
+        "sfx": "thud"
+      }
+    },
+    {
+      "start": "say:every time you plan",
+      "fallback_start": 34.0,
+      "style": "narrative",
+      "image": "frames/01_desk_2am.png",
+      "camera": "pan_left",
+      "zoom_amount": 0.08
+    },
+    {
+      "start": "say:your brain releases dopamine",
+      "fallback_start": 40.0,
+      "style": "punchline",
+      "image": "frames/04_fake_dopamine.png",
+      "camera": "zoom_in",
+      "zoom_amount": 0.09,
+      "text": {
+        "value": "FAKE DOPAMINE",
+        "at": "say:releases dopamine",
+        "fallback_delay": 0.3,
+        "pos": "bottom",
+        "color": "orange",
+        "size": 106,
+        "sfx": "thud"
+      }
+    },
+    {
+      "start": "say:that is the trap",
+      "fallback_start": 47.0,
+      "style": "narrative",
+      "image": "frames/02_bed_hd.png",
+      "camera": "zoom_out",
+      "zoom_amount": 0.08
+    },
+    {
+      "start": "say:so when morning arrives",
+      "fallback_start": 53.0,
+      "style": "narrative",
+      "image": "frames/05_cold_tuesday.png",
+      "camera": "zoom_in",
+      "zoom_amount": 0.085
+    },
+    {
+      "start": "say:a blank screen",
+      "fallback_start": 59.5,
+      "style": "narrative",
+      "image": "frames/05_cold_tuesday.png",
+      "crop_focus": [0.70, 0.56, 1.36],
+      "camera": "zoom_in",
+      "zoom_amount": 0.08
+    },
+    {
+      "start": "say:motivation was never designed",
+      "fallback_start": 64.5,
+      "style": "narrative",
+      "image": "frames/05_cold_tuesday.png",
+      "crop_focus": [0.34, 0.42, 1.35],
+      "camera": "zoom_out",
+      "zoom_amount": 0.08,
+      "text": {
+        "value": "JUST A SPARK",
+        "at": "say:motivation is a spark",
+        "fallback_delay": 3.5,
+        "pos": "top_right",
+        "color": "yellow",
+        "size": 92,
+        "sfx": "pop"
+      }
+    },
+    {
+      "start": "say:think about cliff young",
+      "fallback_start": 80.0,
+      "style": "narrative",
+      "image": "frames/06_cliff_road.png",
+      "camera": "zoom_in",
+      "zoom_amount": 0.085,
+      "text": {
+        "value": "544 MILES",
+        "at": "say:544",
+        "fallback_delay": 3.0,
+        "pos": "top_left",
+        "color": "orange",
+        "size": 116,
+        "sfx": "thud"
+      }
+    },
+    {
+      "start": "say:he just refused to stop",
+      "fallback_start": 94.0,
+      "style": "narrative",
+      "image": "frames/06_cliff_road.png",
+      "crop_focus": [0.64, 0.45, 1.35],
+      "camera": "zoom_in",
+      "zoom_amount": 0.08
+    },
+    {
+      "start": "say:or think about david goggins",
+      "fallback_start": 103.0,
+      "style": "narrative",
+      "image": "frames/07_goggins_gym.png",
+      "camera": "zoom_in",
+      "zoom_amount": 0.085,
+      "text": {
+        "value": "90 DAYS",
+        "at": "say:90 days",
+        "fallback_delay": 3.2,
+        "pos": "top_left",
+        "color": "yellow",
+        "size": 116,
+        "sfx": "thud"
+      }
+    },
+    {
+      "start": "say:nobody was clapping",
+      "fallback_start": 113.0,
+      "style": "narrative",
+      "image": "frames/07_goggins_gym.png",
+      "crop_focus": [0.65, 0.36, 1.40],
+      "camera": "zoom_in",
+      "zoom_amount": 0.08
+    },
+    {
+      "start": "say:neither of them waited",
+      "fallback_start": 120.0,
+      "style": "punchline",
+      "image": "frames/04_fake_dopamine.png",
+      "camera": "zoom_out",
+      "zoom_amount": 0.08,
+      "text": {
+        "value": "TRAIN THE PATTERN",
+        "at": "say:brain pattern",
+        "fallback_delay": 6.5,
+        "pos": "bottom",
+        "color": "white",
+        "size": 96,
+        "sfx": "pop"
+      }
+    },
+    {
+      "start": "say:so how do you break",
+      "fallback_start": 133.0,
+      "style": "narrative",
+      "image": "frames/08_shoes_door.png",
+      "camera": "zoom_in",
+      "zoom_amount": 0.08
+    },
+    {
+      "start": "say:first shrink the start",
+      "fallback_start": 139.0,
+      "style": "narrative",
+      "image": "frames/08_shoes_door.png",
+      "crop_focus": [0.38, 0.56, 1.32],
+      "camera": "zoom_in",
+      "zoom_amount": 0.085,
+      "text": {
+        "value": "2 MINUTES",
+        "at": "say:two minutes",
+        "fallback_delay": 10.0,
+        "pos": "top_right",
+        "color": "orange",
+        "size": 108,
+        "sfx": "pop"
+      }
+    },
+    {
+      "start": "say:second reward the effort",
+      "fallback_start": 162.0,
+      "style": "narrative",
+      "image": "frames/09_calendar_x.png",
+      "camera": "zoom_in",
+      "zoom_amount": 0.085
+    },
+    {
+      "start": "say:put a simple calendar",
+      "fallback_start": 173.0,
+      "style": "narrative",
+      "image": "frames/09_calendar_x.png",
+      "crop_focus": [0.42, 0.45, 1.34],
+      "camera": "zoom_in",
+      "zoom_amount": 0.08,
+      "text": {
+        "value": "NEVER BREAK IT",
+        "at": "say:break the chain",
+        "fallback_delay": 10.0,
+        "pos": "bottom_left",
+        "color": "orange",
+        "size": 96,
+        "sfx": "thud"
+      }
+    },
+    {
+      "start": "say:third protect your first",
+      "fallback_start": 188.0,
+      "style": "narrative",
+      "image": "frames/10_phone_dresser.png",
+      "camera": "zoom_in",
+      "zoom_amount": 0.085,
+      "text": {
+        "value": "FIRST 10 MINUTES",
+        "at": "say:first ten minutes",
+        "fallback_delay": 1.0,
+        "pos": "top_right",
+        "color": "white",
+        "size": 92,
+        "sfx": "pop"
+      }
+    },
+    {
+      "start": "say:leave your phone across",
+      "fallback_start": 200.0,
+      "style": "narrative",
+      "image": "frames/10_phone_dresser.png",
+      "crop_focus": [0.36, 0.52, 1.35],
+      "camera": "zoom_in",
+      "zoom_amount": 0.08
+    },
+    {
+      "start": "say:look you were never broken",
+      "fallback_start": 211.0,
+      "style": "narrative",
+      "image": "frames/11_sunrise_window.png",
+      "camera": "zoom_in",
+      "zoom_amount": 0.085
+    },
+    {
+      "start": "say:you don't need another",
+      "fallback_start": 222.0,
+      "style": "narrative",
+      "image": "frames/11_sunrise_window.png",
+      "crop_focus": [0.66, 0.44, 1.32],
+      "camera": "zoom_in",
+      "zoom_amount": 0.08
+    },
+    {
+      "start": "say:before you click away",
+      "fallback_start": 229.0,
+      "style": "punchline",
+      "image": "frames/12_mountain_obj.png",
+      "camera": "zoom_in",
+      "zoom_amount": 0.09,
+      "text": {
+        "value": "DAY ONE",
+        "at": "say:day one",
+        "fallback_delay": 7.0,
+        "pos": "bottom",
+        "color": "yellow",
+        "size": 124,
+        "sfx": "thud"
+      }
+    }
+  ]
+}
