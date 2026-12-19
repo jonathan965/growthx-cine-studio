@@ -10,8 +10,33 @@
     "voice": "audio/voice.mp3",
     "words": "audio/words.json",
     "music": "assets/backgrounds/ambient_pad.wav",
-    "music_volume": 0.22,
-    "sfx_volume": 0.48
+    "music_volume": 0.18,
+    "ambience": "assets/sfx/night_ambience.wav",
+    "ambience_volume": 0.12,
+    "sfx_volume": 0.40
+  },
+  "kinetic_hook": {
+    "max_end": 8.5,
+    "cues": [
+      {
+        "text": "You didn't fail because you're lazy.",
+        "start": 0.25,
+        "end": 4.2,
+        "fallback_start": 0.25,
+        "fallback_end": 4.2,
+        "size": 90,
+        "y": 820
+      },
+      {
+        "text": "Your brain lied to you at 2 AM.",
+        "start": 4.9,
+        "end": 8.4,
+        "fallback_start": 4.9,
+        "fallback_end": 8.4,
+        "size": 90,
+        "y": 820
+      }
+    ]
   },
   "cuts": [
     {
@@ -21,15 +46,9 @@
       "image": "frames/cut1_desk_2am.png",
       "camera": "zoom_in",
       "zoom_amount": 0.065,
-      "text": {
-        "value": "2:00 AM",
-        "at": 0.35,
-        "fallback_delay": 0.35,
-        "pos": "top",
-        "color": "orange",
-        "size": 96,
-        "sfx": "pop"
-      }
+      "sfx": [
+        { "name": "impact_soft", "at": 0.25, "volume": 0.35 }
+      ]
     },
     {
       "start": "say:when morning hits",
@@ -37,7 +56,10 @@
       "style": "narrative",
       "image": "frames/cut2_bed_hd.png",
       "camera": "pan_right",
-      "zoom_amount": 0.055
+      "zoom_amount": 0.055,
+      "sfx": [
+        { "name": "notify_soft", "at": 0.4, "volume": 0.28 }
+      ]
     },
     {
       "start": "say:you don't need",
@@ -47,7 +69,7 @@
       "camera": "alarm_shake",
       "zoom_amount": 0.06,
       "sfx": [
-        { "name": "alarm", "at": 0.05 }
+        { "name": "alarm_soft", "at": 0.05, "volume": 0.38 }
       ],
       "text": {
         "value": "JUST START",
@@ -56,7 +78,7 @@
         "pos": "bottom",
         "color": "yellow",
         "size": 124,
-        "sfx": "thud"
+        "sfx": "impact_soft"
       }
     }
   ]

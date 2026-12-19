@@ -19,7 +19,12 @@ import tempfile
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
+
+try:
+    from words_to_srt import export_srt
+except ImportError:
+    export_srt = None
 
 COLORS = {
     "white": (248, 250, 252),
@@ -171,10 +176,12 @@ class CineRenderer:
 
         # Load words.json if present (synced with Qwen3-TTS + faster-whisper)
         self.words = []
+        self.words_path = None
         words_rel = spec.get("audio", {}).get("words")
         if words_rel:
             wp = self.resolve_path(words_rel)
             if wp.exists():
+                self.words_path = wp
                 data = json.loads(wp.read_text())
                 self.words = data.get("words", [])
                 if data.get("duration") and not spec.get("lock_duration"):
@@ -230,6 +237,29 @@ class CineRenderer:
                 else:
                     t_cfg["_at_abs"] = cc["_start"] + float(t_cfg.get("at", 0.35))
                 cc["text"] = t_cfg
+
+        # Resolve optional Wojak Wisdom 0:00–0:08 kinetic hook cues (strictly cleared after max_end <= 10s)
+        kh_cfg = spec.get("kinetic_hook") or {}
+        self.hook_max_end = min(10.0, float(kh_cfg.get("max_end", 8.5)))
+        self.hook_cues = []
+        hk_idx = 0
+        for hc in kh_cfg.get("cues", []):
+            fb_s = float(hc.get("fallback_start", 0.0))
+            fb_e = float(hc.get("fallback_end", min(self.hook_max_end, fb_s + 3.2)))
+            ts, hk_idx, s_dbg = resolve_time(hc.get("start", fb_s), self.words, fallback=fb_s, min_idx=hk_idx)
+            te, _, _ = resolve_time(hc.get("end", fb_e), self.words, fallback=fb_e, min_idx=hk_idx)
+            ts = max(0.0, min(self.hook_max_end - 0.2, ts))
+            te = max(ts + 0.4, min(self.hook_max_end, te))
+            self.hook_cues.append({
+                "text": str(hc.get("text", "")).strip(),
+                "start": ts,
+                "end": te,
+                "size": int(hc.get("size", 96)),
+                "y": int(hc.get("y", int(self.H * 0.76))),
+                "wipe_dur": float(hc.get("wipe_dur", 0.48)),
+                "fade_out": float(hc.get("fade_out", 0.28)),
+            })
+            print(f"  [KineticHook] '{hc.get('text', '')}' @ {ts:.2f}s->{te:.2f}s ({s_dbg})")
 
         print(f"[CineEngine] {len(self.cuts)} cuts over {self.duration:.2f}s (words.json={'loaded' if self.words else 'fallback timings'})")
 
@@ -356,6 +386,16 @@ class CineRenderer:
             img_rgba.alpha_composite(ov)
             arr = np.array(img_rgba.convert("RGB"), dtype=np.float32)
 
+        # Optional Wojak Wisdom 0:00–0:08 kinetic text hook (pure white #FFFFFF, NO box, soft diffuse black shadow, fade+wipe)
+        if self.hook_cues and abs_t <= self.hook_max_end:
+            active_hc = None
+            for hc in self.hook_cues:
+                if hc["start"] <= abs_t <= hc["end"]:
+                    active_hc = hc
+                    break
+            if active_hc and active_hc["text"]:
+                arr = self.composite_kinetic_hook(arr, active_hc, abs_t)
+
         # Subtle film grain unifying HD photo & 2D character
         if self.grain_strength > 0:
             sx = (frame_idx * 41) % self.W
@@ -365,52 +405,131 @@ class CineRenderer:
 
         return arr.astype(np.uint8)
 
+    def composite_kinetic_hook(self, arr: np.ndarray, hc: dict, abs_t: float) -> np.ndarray:
+        """Wojak Wisdom style 0:00-0:08 hook: pure #FFFFFF sans-serif, NO box, soft diffuse black shadow, fade + wipe."""
+        dt = abs_t - hc["start"]
+        rem = hc["end"] - abs_t
+        fade_in = ease_out_cubic(dt / 0.24)
+        fade_out = ease_out_cubic(rem / max(0.05, hc["fade_out"])) if rem < hc["fade_out"] else 1.0
+        alpha_f = max(0.0, min(1.0, fade_in * fade_out))
+        if alpha_f <= 0.01:
+            return arr
+
+        wipe_p = ease_out_cubic(dt / max(0.12, hc["wipe_dur"]))
+        font = get_font(hc["size"])
+        max_w = self.W - 260
+
+        # Wrap into 1-2 balanced lines
+        tmp_draw = ImageDraw.Draw(Image.new("RGBA", (10, 10)))
+        words = hc["text"].split()
+        lines = []
+        cur = []
+        for w in words:
+            cand = " ".join(cur + [w])
+            bw = tmp_draw.textbbox((0, 0), cand, font=font)[2]
+            if cur and bw > max_w:
+                lines.append(" ".join(cur))
+                cur = [w]
+            else:
+                cur.append(w)
+        if cur:
+            lines.append(" ".join(cur))
+
+        line_h = int(hc["size"] * 1.18)
+        total_h = line_h * len(lines)
+        start_y = hc["y"] - total_h // 2
+
+        # Soft diffuse black shadow layer (blurred alpha, zero hard box!)
+        shadow_layer = Image.new("RGBA", (self.W, self.H), (0, 0, 0, 0))
+        s_draw = ImageDraw.Draw(shadow_layer)
+        text_layer = Image.new("RGBA", (self.W, self.H), (0, 0, 0, 0))
+        t_draw = ImageDraw.Draw(text_layer)
+
+        a_txt = int(255 * alpha_f)
+        a_shd = int(215 * alpha_f)
+        min_x, max_x = self.W, 0
+        for i, ln in enumerate(lines):
+            bb = t_draw.textbbox((0, 0), ln, font=font)
+            lw = bb[2] - bb[0]
+            tx = (self.W - lw) // 2
+            ty = start_y + i * line_h
+            min_x = min(min_x, tx)
+            max_x = max(max_x, tx + lw)
+            s_draw.text((tx, ty + 6), ln, font=font, fill=(0, 0, 0, a_shd))
+            t_draw.text((tx, ty), ln, font=font, fill=(255, 255, 255, a_txt))
+
+        shadow_layer = shadow_layer.filter(ImageFilter.GaussianBlur(radius=14))
+        combined = Image.alpha_composite(shadow_layer, text_layer)
+
+        # Progressive left-to-right soft reveal wipe
+        if wipe_p < 0.999 and max_x > min_x:
+            reveal_x = min_x + int((max_x - min_x + 80) * wipe_p)
+            c_arr = np.array(combined, dtype=np.float32)
+            xs = np.arange(self.W, dtype=np.float32)[None, :]
+            feather = np.clip((reveal_x - xs) / 70.0, 0.0, 1.0)
+            c_arr[:, :, 3] *= feather
+            combined = Image.fromarray(np.clip(c_arr, 0, 255).astype(np.uint8), "RGBA")
+
+        img_rgba = Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8)).convert("RGBA")
+        img_rgba.alpha_composite(combined)
+        return np.array(img_rgba.convert("RGB"), dtype=np.float32)
+
     def collect_sfx(self):
         events = []
+        default_sv = float(self.spec.get("audio", {}).get("sfx_volume", 0.45))
         for idx, c in enumerate(self.cuts):
             st = c["_start"]
             if idx > 0 and c.get("auto_whoosh", True):
-                events.append((st, "whoosh"))
+                events.append((st, c.get("whoosh_name", "whoosh_soft" if (self.root / "assets/sfx/whoosh_soft.wav").exists() else "whoosh"), default_sv * 0.75))
             for s in c.get("sfx", []):
                 if isinstance(s.get("at"), str) and s["at"].startswith("say:"):
                     t_ev, _, _ = resolve_time(s["at"], self.words, fallback=st + float(s.get("fallback_delay", 0.0)), min_idx=c["_word_idx"])
                 else:
                     t_ev = st + float(s.get("at", 0.0))
-                events.append((t_ev, s["name"]))
+                ev_vol = float(s.get("volume", default_sv))
+                events.append((t_ev, s["name"], ev_vol))
             if c.get("text") and c["text"].get("sfx"):
-                events.append((c["text"]["_at_abs"], c["text"]["sfx"]))
+                events.append((c["text"]["_at_abs"], c["text"]["sfx"], default_sv))
         return events
 
     def build_audio(self, tmp_dir: Path) -> Path:
         au = self.spec.get("audio", {})
-        inputs = ["-f", "lavfi", "-t", f"{self.duration:.3f}", "-i", "anullsrc=r=44100:cl=stereo"]
+        inputs = ["-f", "lavfi", "-t", f"{self.duration:.3f}", "-i", "anullsrc=r=48000:cl=stereo"]
         filters = []
         labels = ["[0:a]"]
         idx = 1
 
         if au.get("voice") and self.resolve_path(au["voice"]).exists():
             inputs += ["-t", f"{self.duration:.3f}", "-i", str(self.resolve_path(au["voice"]))]
-            filters.append(f"[{idx}:a]aresample=44100,aformat=channel_layouts=stereo,volume=1.0[va]")
+            filters.append(f"[{idx}:a]aresample=48000,aformat=channel_layouts=stereo,volume=1.0[va]")
             labels.append("[va]")
             idx += 1
 
         if au.get("music") and self.resolve_path(au["music"]).exists():
             inputs += ["-stream_loop", "-1", "-t", f"{self.duration:.3f}", "-i", str(self.resolve_path(au["music"]))]
             mv = float(au.get("music_volume", 0.11))
-            filters.append(f"[{idx}:a]aresample=44100,aformat=channel_layouts=stereo,volume={mv}[ma]")
+            filters.append(f"[{idx}:a]aresample=48000,aformat=channel_layouts=stereo,volume={mv}[ma]")
             labels.append("[ma]")
             idx += 1
 
+        if au.get("ambience") and self.resolve_path(au["ambience"]).exists():
+            inputs += ["-stream_loop", "-1", "-t", f"{self.duration:.3f}", "-i", str(self.resolve_path(au["ambience"]))]
+            av = float(au.get("ambience_volume", 0.10))
+            filters.append(f"[{idx}:a]aresample=48000,aformat=channel_layouts=stereo,volume={av}[amb]")
+            labels.append("[amb]")
+            idx += 1
+
         sfx_dir = self.root / "assets" / "sfx"
-        sv = float(au.get("sfx_volume", 0.45))
-        for k, (ev_t, name) in enumerate(self.collect_sfx()):
+        for k, (ev_t, name, ev_vol) in enumerate(self.collect_sfx()):
             sp = sfx_dir / f"{name}.wav"
+            if not sp.exists():
+                sp = self.resolve_path(name)
             if not sp.exists() or ev_t < 0 or ev_t >= self.duration:
                 continue
             ms = int(round(ev_t * 1000))
             inputs += ["-i", str(sp)]
             lbl = f"s{k}"
-            filters.append(f"[{idx}:a]aresample=44100,aformat=channel_layouts=stereo,volume={sv},adelay={ms}|{ms}[{lbl}]")
+            filters.append(f"[{idx}:a]aresample=48000,aformat=channel_layouts=stereo,volume={ev_vol:.3f},adelay={ms}|{ms}[{lbl}]")
             labels.append(f"[{lbl}]")
             idx += 1
 
@@ -419,7 +538,63 @@ class CineRenderer:
         subprocess.run(["ffmpeg", "-y", "-v", "error"] + inputs + ["-filter_complex", fc, "-map", "[aout]", "-c:a", "aac", "-b:a", "192k", str(out_a)], check=True)
         return out_a
 
-    def render(self, out_mp4: Path):
+    def maybe_export_srt(self, out_mp4: Path, srt_out: Path | None = None):
+        if export_srt and self.words_path and self.words_path.exists():
+            target = srt_out if srt_out else out_mp4.with_suffix(".srt")
+            export_srt(self.words_path, target)
+
+    def render_stills(self, out_mp4: Path):
+        stills_dir = out_mp4.parent / f"{out_mp4.stem}_stills"
+        stills_dir.mkdir(parents=True, exist_ok=True)
+        sample_times = []
+        # Sample kinetic hook midpoints first if configured
+        for hc in self.hook_cues:
+            sample_times.append((0.5 * (hc["start"] + hc["end"]), "hook"))
+        for idx, c in enumerate(self.cuts):
+            sample_times.append((c["_start"] + c["_dur"] * 0.65, f"cut{idx:02d}_{Path(c['image']).stem}"))
+
+        thumbs = []
+        for k, (ts, tag) in enumerate(sample_times):
+            c_idx = 0
+            for j, c in enumerate(self.cuts):
+                if ts >= c["_start"]:
+                    c_idx = j
+            arr = self.render_cut_frame(self.cuts[c_idx], ts, int(ts * self.fps))
+            im = Image.fromarray(arr)
+            im.save(stills_dir / f"{k:02d}_{tag}_{ts:.1f}s.jpg", quality=88)
+            thumbs.append(im.resize((640, 360), Image.LANCZOS))
+
+        cols = 3
+        rows = max(1, math.ceil(len(thumbs) / cols))
+        sheet = Image.new("RGB", (cols * 640, rows * 360), (10, 14, 24))
+        for i, th in enumerate(thumbs):
+            sheet.paste(th, ((i % cols) * 640, (i // cols) * 360))
+        sheet_path = stills_dir / "sheet.jpg"
+        sheet.save(sheet_path, quality=90)
+        print(f"[Stills] Saved {len(thumbs)} frames + contact sheet -> {sheet_path}")
+
+    def remux_audio(self, out_mp4: Path, srt_out: Path | None = None):
+        """Fast audio-only remix & remux using ffmpeg -c:v copy (~2s, zero video re-encoding)."""
+        if not out_mp4.exists():
+            raise FileNotFoundError(f"Cannot --remux-audio: {out_mp4} does not exist yet.")
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_dir = Path(tmp)
+            audio_p = self.build_audio(tmp_dir)
+            tmp_mp4 = tmp_dir / "remuxed.mp4"
+            subprocess.run([
+                "ffmpeg", "-y", "-v", "error",
+                "-i", str(out_mp4),
+                "-i", str(audio_p),
+                "-map", "0:v:0", "-map", "1:a:0",
+                "-c:v", "copy", "-c:a", "copy",
+                "-movflags", "+faststart", "-shortest",
+                str(tmp_mp4),
+            ], check=True)
+            tmp_mp4.replace(out_mp4)
+            print(f"[Remux] Audio updated with -c:v copy in seconds -> {out_mp4}")
+        self.maybe_export_srt(out_mp4, srt_out)
+
+    def render(self, out_mp4: Path, srt_out: Path | None = None):
         out_mp4.parent.mkdir(parents=True, exist_ok=True)
         total_frames = max(1, int(round(self.duration * self.fps)))
         with tempfile.TemporaryDirectory() as tmp:
@@ -452,17 +627,28 @@ class CineRenderer:
             if rc != 0:
                 raise RuntimeError(f"ffmpeg failed with {rc}")
             print(f"[Done] {out_mp4}")
+        self.maybe_export_srt(out_mp4, srt_out)
 
 
 def main():
-    ap = argparse.ArgumentParser()
+    ap = argparse.ArgumentParser(description="GROWTHx Cine Studio v1.1 Renderer")
     ap.add_argument("spec", help="Path to cinematic episode.json")
     ap.add_argument("out", help="Output MP4 path")
+    ap.add_argument("--stills", action="store_true", help="Fast QA contact sheet of hook + all cuts")
+    ap.add_argument("--remux-audio", action="store_true", help="Fast audio-only remix with ffmpeg -c:v copy (~2s)")
+    ap.add_argument("--srt", default=None, help="Optional custom output path for English .srt CC file")
     args = ap.parse_args()
     sp = Path(args.spec).resolve()
     spec = json.loads(sp.read_text())
     root = Path(__file__).resolve().parent.parent
-    CineRenderer(spec, sp.parent, root).render(Path(args.out))
+    renderer = CineRenderer(spec, sp.parent, root)
+    srt_p = Path(args.srt).resolve() if args.srt else None
+    if args.stills:
+        renderer.render_stills(Path(args.out))
+    elif args.remux_audio:
+        renderer.remux_audio(Path(args.out), srt_p)
+    else:
+        renderer.render(Path(args.out), srt_p)
 
 
 if __name__ == "__main__":
