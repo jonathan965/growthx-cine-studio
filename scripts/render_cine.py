@@ -22,6 +22,11 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 try:
+    import cv2
+except ImportError:
+    cv2 = None
+
+try:
     from words_to_srt import export_srt
 except ImportError:
     export_srt = None
@@ -271,7 +276,7 @@ class CineRenderer:
             return self.base_dir / p
         return self.root / p
 
-    def load_frame_overscan(self, rel: str) -> Image.Image:
+    def load_frame_overscan(self, rel: str):
         if rel not in self.img_cache:
             p = self.resolve_path(rel)
             im = Image.open(p).convert("RGB")
@@ -287,15 +292,17 @@ class CineRenderer:
                 nh = int(im.width / dst_r)
                 y0 = (im.height - nh) // 2
                 im = im.crop((0, y0, im.width, y0 + nh))
-            self.img_cache[rel] = im.resize((ow, oh), Image.LANCZOS)
+            im_rs = im.resize((ow, oh), Image.LANCZOS)
+            self.img_cache[rel] = np.ascontiguousarray(im_rs, dtype=np.uint8) if cv2 else im_rs
         return self.img_cache[rel]
 
-    def render_cut_frame(self, cut: dict, abs_t: float, frame_idx: int) -> np.ndarray:
+    def render_cut_frame(self, cut: dict, abs_t: float, frame_idx: int, apply_fx: bool = True) -> np.ndarray:
         local_t = max(0.0, abs_t - cut["_start"])
         dur = cut["_dur"]
         prog = max(0.0, min(1.0, local_t / max(0.01, dur)))
 
-        os_im = self.load_frame_overscan(cut["image"])
+        os_src = self.load_frame_overscan(cut["image"])
+        os_h, os_w = (os_src.shape[0], os_src.shape[1]) if cv2 else (os_src.height, os_src.width)
         cam = cut.get("camera", "zoom_in")
         z_amt = float(cut.get("zoom_amount", 0.08))
         # Optional crop_focus: [cx, cy, base_zoom] for crisp close-up punch-ins on the same HD frame
@@ -330,19 +337,39 @@ class CineRenderer:
                 shake_x = math.sin(local_t * 95.0) * amp
                 shake_y = math.cos(local_t * 115.0) * (amp * 0.6)
 
-        crop_w = os_im.width / zoom
-        crop_h = os_im.height / zoom
-        max_x = max(0.0, os_im.width - crop_w)
-        max_y = max(0.0, os_im.height - crop_h)
+        crop_w = os_w / zoom
+        crop_h = os_h / zoom
+        max_x = max(0.0, os_w - crop_w)
+        max_y = max(0.0, os_h - crop_h)
         x0 = max(0.0, min(max_x, max_x * px + shake_x))
         y0 = max(0.0, min(max_y, max_y * py + shake_y))
-        frame = os_im.crop((x0, y0, x0 + crop_w, y0 + crop_h)).resize((self.W, self.H), Image.BICUBIC)
 
-        arr = np.array(frame, dtype=np.float32) * self.vig
+        if cv2:
+            ix0, iy0 = int(round(x0)), int(round(y0))
+            ix1 = min(os_w, max(ix0 + 2, int(round(x0 + crop_w))))
+            iy1 = min(os_h, max(iy0 + 2, int(round(y0 + crop_h))))
+            arr_u8 = cv2.resize(os_src[iy0:iy1, ix0:ix1], (self.W, self.H), interpolation=cv2.INTER_LINEAR)
+        else:
+            frame = os_src.crop((x0, y0, x0 + crop_w, y0 + crop_h)).resize((self.W, self.H), Image.BICUBIC)
+            arr_u8 = np.array(frame, dtype=np.uint8)
+
+        t_cfg = cut.get("text")
+        has_text = bool(t_cfg and abs_t >= t_cfg["_at_abs"])
+        active_hc = None
+        if self.hook_cues and abs_t <= self.hook_max_end:
+            for hc in self.hook_cues:
+                if hc["start"] <= abs_t <= hc["end"] and hc["text"]:
+                    active_hc = hc
+                    break
+
+        # Ultra-fast path: skip Pillow & float32 completely when frame has no text/hook and FFmpeg applies vignette/grain
+        if not apply_fx and not has_text and not active_hc:
+            return arr_u8
+
+        arr = arr_u8.astype(np.float32) * self.vig if apply_fx else arr_u8.astype(np.float32)
 
         # Optional minimal 2-4 word impact text (ZERO boxes, pure Wojak Wisdom / PsychToons typography)
-        t_cfg = cut.get("text")
-        if t_cfg and abs_t >= t_cfg["_at_abs"]:
+        if has_text:
             img_rgba = Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8)).convert("RGBA")
             ov = Image.new("RGBA", (self.W, self.H), (0, 0, 0, 0))
             draw = ImageDraw.Draw(ov)
@@ -387,23 +414,17 @@ class CineRenderer:
             arr = np.array(img_rgba.convert("RGB"), dtype=np.float32)
 
         # Optional Wojak Wisdom 0:00–0:08 kinetic text hook (pure white #FFFFFF, NO box, soft diffuse black shadow, fade+wipe)
-        if self.hook_cues and abs_t <= self.hook_max_end:
-            active_hc = None
-            for hc in self.hook_cues:
-                if hc["start"] <= abs_t <= hc["end"]:
-                    active_hc = hc
-                    break
-            if active_hc and active_hc["text"]:
-                arr = self.composite_kinetic_hook(arr, active_hc, abs_t)
+        if active_hc:
+            arr = self.composite_kinetic_hook(arr, active_hc, abs_t)
 
-        # Subtle film grain unifying HD photo & 2D character
-        if self.grain_strength > 0:
+        # Subtle film grain unifying HD photo & 2D character (in FFmpeg during full render)
+        if apply_fx and self.grain_strength > 0:
             sx = (frame_idx * 41) % self.W
             sy = (frame_idx * 59) % self.H
             g = np.roll(self.grain, shift=(sy, sx), axis=(0, 1))
             arr = np.clip(arr + g, 0, 255)
 
-        return arr.astype(np.uint8)
+        return np.clip(arr, 0, 255).astype(np.uint8)
 
     def composite_kinetic_hook(self, arr: np.ndarray, hc: dict, abs_t: float) -> np.ndarray:
         """Wojak Wisdom style 0:00-0:08 hook: pure #FFFFFF sans-serif, NO box, soft diffuse black shadow, fade + wipe."""
@@ -599,6 +620,12 @@ class CineRenderer:
         total_frames = max(1, int(round(self.duration * self.fps)))
         with tempfile.TemporaryDirectory() as tmp:
             audio_p = self.build_audio(Path(tmp))
+            vf_parts = []
+            if float(self.spec.get("vignette", 0.30)) > 0:
+                vf_parts.append("vignette=angle=0.32")
+            if self.grain_strength > 0:
+                vf_parts.append("noise=alls=3:allf=t+u")
+            vf_args = ["-vf", ",".join(vf_parts)] if vf_parts else []
             cmd = [
                 "ffmpeg", "-y", "-v", "error",
                 "-f", "rawvideo", "-pix_fmt", "rgb24",
@@ -606,22 +633,23 @@ class CineRenderer:
                 "-i", "-",
                 "-i", str(audio_p),
                 "-map", "0:v:0", "-map", "1:a:0",
-                "-c:v", "libx264", "-preset", "fast", "-crf", "22",
+            ] + vf_args + [
+                "-c:v", "libx264", "-preset", "veryfast", "-crf", "22",
                 "-maxrate", "8M", "-bufsize", "16M", "-movflags", "+faststart",
                 "-pix_fmt", "yuv420p", "-c:a", "copy", "-shortest",
                 str(out_mp4),
             ]
             proc = subprocess.Popen(cmd, stdin=subprocess.PIPE)
-            print(f"[Render] {total_frames} frames ({self.duration:.2f}s @ {self.W}x{self.H} {self.fps}fps) -> {out_mp4}")
+            print(f"[Render v1.2] {total_frames} frames ({self.duration:.2f}s @ {self.W}x{self.H} {self.fps}fps, cv2={'ON' if cv2 else 'OFF'}) -> {out_mp4}")
             c_idx = 0
             for i in range(total_frames):
                 t = i / self.fps
                 while c_idx + 1 < len(self.cuts) and t >= self.cuts[c_idx]["_end"]:
                     c_idx += 1
-                frame = self.render_cut_frame(self.cuts[c_idx], t, i)
+                frame = self.render_cut_frame(self.cuts[c_idx], t, i, apply_fx=False)
                 proc.stdin.write(frame.tobytes())
-                if (i + 1) % (self.fps * 3) == 0 or i + 1 == total_frames:
-                    print(f"  progress: {i + 1}/{total_frames} ({100.0 * (i + 1) / total_frames:.0f}%)")
+                if (i + 1) % (self.fps * 15) == 0 or i + 1 == total_frames:
+                    print(f"  progress: {i + 1}/{total_frames} ({100.0 * (i + 1) / total_frames:.0f}%)", flush=True)
             proc.stdin.close()
             rc = proc.wait()
             if rc != 0:
