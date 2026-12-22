@@ -1,0 +1,291 @@
+{
+  "title": "Why You Should QUIT Setting Goals Before 2027",
+  "width": 1920,
+  "height": 1080,
+  "fps": 24,
+  "grain": 0.018,
+  "vignette": 0.30,
+  "duration": 255.0,
+  "max_zoom_amount": 0.07,
+  "max_crop_zoom": 1.22,
+  "audio": {
+    "voice": "audio/voice.mp3",
+    "words": "audio/words.json",
+    "music": "assets/backgrounds/ambient_pad.wav",
+    "music_volume": 0.16,
+    "ambience": "assets/sfx/night_ambience.wav",
+    "ambience_volume": 0.05,
+    "sfx_volume": 0.36
+  },
+  "cuts": [
+    {
+      "start": 0.0,
+      "fallback_start": 0.0,
+      "style": "narrative",
+      "image": "frames/01_december_notebook.png",
+      "camera": "zoom_in",
+      "zoom_amount": 0.05
+    },
+    {
+      "start": "say:by the second week of february",
+      "fallback_start": 7.4,
+      "style": "narrative",
+      "image": "frames/02_february_forgotten.png",
+      "camera": "zoom_out",
+      "zoom_amount": 0.05
+    },
+    {
+      "start": "say:but here's the honest truth",
+      "fallback_start": 15.6,
+      "style": "punchline",
+      "image": "frames/03_quit_goals_punchline.png",
+      "camera": "zoom_in",
+      "zoom_amount": 0.06,
+      "sfx": [{ "name": "impact_soft", "at": "say:stop setting goals", "fallback_delay": 4.2, "volume": 0.38 }],
+      "text": {
+        "value": "QUIT GOALS",
+        "at": "say:stop setting goals",
+        "fallback_delay": 4.2,
+        "pos": "bottom_left",
+        "color": "orange",
+        "size": 108
+      }
+    },
+    {
+      "start": "say:big new year goals",
+      "fallback_start": 23.5,
+      "style": "narrative",
+      "image": "frames/02_february_forgotten.png",
+      "crop_focus": [0.62, 0.42, 1.18],
+      "camera": "zoom_in",
+      "zoom_amount": 0.045
+    },
+    {
+      "start": "say:psychologists call it",
+      "fallback_start": 31.2,
+      "style": "narrative",
+      "image": "frames/04_fresh_start_calendar.png",
+      "camera": "pan_right",
+      "zoom_amount": 0.05
+    },
+    {
+      "start": "say:so when you write down",
+      "fallback_start": 42.6,
+      "style": "narrative",
+      "image": "frames/01_december_notebook.png",
+      "crop_focus": [0.58, 0.54, 1.16],
+      "camera": "zoom_in",
+      "zoom_amount": 0.045
+    },
+    {
+      "start": "say:your brain drops a hit",
+      "fallback_start": 48.1,
+      "style": "punchline",
+      "image": "frames/05_fake_dopamine_brain.png",
+      "camera": "zoom_in",
+      "zoom_amount": 0.06,
+      "sfx": [{ "name": "impact_soft", "at": "say:dopamine", "fallback_delay": 1.8, "volume": 0.36 }],
+      "text": {
+        "value": "FAKE DOPAMINE",
+        "at": "say:dopamine",
+        "fallback_delay": 1.8,
+        "pos": "bottom",
+        "color": "orange",
+        "size": 102
+      }
+    },
+    {
+      "start": "say:you collect the emotional reward",
+      "fallback_start": 55.7,
+      "style": "narrative",
+      "image": "frames/04_fresh_start_calendar.png",
+      "crop_focus": [0.46, 0.36, 1.16],
+      "camera": "zoom_out",
+      "zoom_amount": 0.045
+    },
+    {
+      "start": "say:big goals stretch a massive canyon",
+      "fallback_start": 61.9,
+      "style": "narrative",
+      "image": "frames/06_canyon_gap.png",
+      "camera": "pan_right",
+      "zoom_amount": 0.055
+    },
+    {
+      "start": "say:your brain feels overwhelmed",
+      "fallback_start": 71.5,
+      "style": "narrative",
+      "image": "frames/07_bed_scrolling_escape.png",
+      "camera": "zoom_in",
+      "zoom_amount": 0.05,
+      "sfx": [{ "name": "notify_soft", "at": 0.4, "volume": 0.28 }]
+    },
+    {
+      "start": "say:picture two people waking up",
+      "fallback_start": 78.3,
+      "style": "narrative",
+      "image": "frames/08_two_people_gear.png",
+      "camera": "zoom_out",
+      "zoom_amount": 0.05
+    },
+    {
+      "start": "say:the second person writes zero",
+      "fallback_start": 85.7,
+      "style": "narrative",
+      "image": "frames/12_two_pages_bedside.png",
+      "camera": "pan_left",
+      "zoom_amount": 0.045
+    },
+    {
+      "start": "say:think about the british cycling team",
+      "fallback_start": 90.7,
+      "style": "narrative",
+      "image": "frames/09_british_cycling_road.png",
+      "camera": "pan_right",
+      "zoom_amount": 0.055
+    },
+    {
+      "start": "say:when dave brailsford took over",
+      "fallback_start": 100.6,
+      "style": "narrative",
+      "image": "frames/09_british_cycling_road.png",
+      "crop_focus": [0.54, 0.56, 1.18],
+      "camera": "zoom_in",
+      "zoom_amount": 0.045
+    },
+    {
+      "start": "say:he obsessed over one boring idea",
+      "fallback_start": 106.0,
+      "style": "punchline",
+      "image": "frames/10_one_percent_gears.png",
+      "camera": "zoom_in",
+      "zoom_amount": 0.06,
+      "sfx": [{ "name": "impact_soft", "at": "say:improvements", "fallback_delay": 3.5, "volume": 0.36 }],
+      "text": {
+        "value": "+1% DAILY",
+        "at": "say:improvements",
+        "fallback_delay": 3.5,
+        "pos": "bottom",
+        "color": "orange",
+        "size": 106
+      }
+    },
+    {
+      "start": "say:better bike seats",
+      "fallback_start": 114.9,
+      "style": "narrative",
+      "image": "frames/09_british_cycling_road.png",
+      "camera": "zoom_out",
+      "zoom_amount": 0.045
+    },
+    {
+      "start": "say:within five years",
+      "fallback_start": 119.4,
+      "style": "narrative",
+      "image": "frames/10_one_percent_gears.png",
+      "crop_focus": [0.50, 0.50, 1.16],
+      "camera": "zoom_out",
+      "zoom_amount": 0.045
+    },
+    {
+      "start": "say:so before the clock hits midnight",
+      "fallback_start": 129.9,
+      "style": "narrative",
+      "image": "frames/11_throw_list_midnight.png",
+      "camera": "zoom_in",
+      "zoom_amount": 0.055
+    },
+    {
+      "start": "say:replace every big goal",
+      "fallback_start": 141.5,
+      "style": "narrative",
+      "image": "frames/12_two_pages_bedside.png",
+      "camera": "zoom_in",
+      "zoom_amount": 0.05
+    },
+    {
+      "start": "say:promise yourself 10 minutes of movement",
+      "fallback_start": 152.2,
+      "style": "narrative",
+      "image": "frames/13_ten_min_walk.png",
+      "camera": "pan_left",
+      "zoom_amount": 0.05,
+      "sfx": [{ "name": "footsteps", "at": 0.2, "volume": 0.26 }]
+    },
+    {
+      "start": "say:second design for your worst tuesday",
+      "fallback_start": 160.5,
+      "style": "narrative",
+      "image": "frames/14_messy_tuesday_rain.png",
+      "camera": "zoom_in",
+      "zoom_amount": 0.05
+    },
+    {
+      "start": "say:anyone feels unstoppable",
+      "fallback_start": 165.7,
+      "style": "narrative",
+      "image": "frames/17_calm_monday_coffee.png",
+      "camera": "zoom_out",
+      "zoom_amount": 0.045
+    },
+    {
+      "start": "say:real life is tired",
+      "fallback_start": 171.2,
+      "style": "narrative",
+      "image": "frames/14_messy_tuesday_rain.png",
+      "crop_focus": [0.58, 0.44, 1.16],
+      "camera": "zoom_in",
+      "zoom_amount": 0.045
+    },
+    {
+      "start": "say:so remove the friction",
+      "fallback_start": 175.3,
+      "style": "narrative",
+      "image": "frames/15_friction_setup_night.png",
+      "camera": "pan_right",
+      "zoom_amount": 0.05
+    },
+    {
+      "start": "say:third track attendance",
+      "fallback_start": 186.4,
+      "style": "narrative",
+      "image": "frames/16_calendar_chain_x.png",
+      "camera": "zoom_in",
+      "zoom_amount": 0.05
+    },
+    {
+      "start": "say:every time you keep that small rule",
+      "fallback_start": 199.1,
+      "style": "narrative",
+      "image": "frames/16_calendar_chain_x.png",
+      "crop_focus": [0.36, 0.48, 1.16],
+      "camera": "zoom_out",
+      "zoom_amount": 0.045
+    },
+    {
+      "start": "say:when you quit chasing giant goals",
+      "fallback_start": 206.5,
+      "style": "narrative",
+      "image": "frames/17_calm_monday_coffee.png",
+      "camera": "pan_left",
+      "zoom_amount": 0.05
+    },
+    {
+      "start": "say:because 2027 doesn't need",
+      "fallback_start": 219.9,
+      "style": "narrative",
+      "image": "frames/18_midnight_horizon_2027.png",
+      "camera": "drift_up",
+      "zoom_amount": 0.055
+    },
+    {
+      "start": "say:so forget the 10",
+      "fallback_start": 233.5,
+      "style": "narrative",
+      "image": "frames/18_midnight_horizon_2027.png",
+      "crop_focus": [0.50, 0.42, 1.15],
+      "camera": "zoom_in",
+      "zoom_amount": 0.04
+    }
+  ]
+}
