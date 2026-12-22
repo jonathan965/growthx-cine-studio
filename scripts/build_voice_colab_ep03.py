@@ -10,8 +10,9 @@ Outputs directly into /content/drive/MyDrive/You-tube/:
 import json
 from pathlib import Path
 
-SCRIPT_PATH = Path("/home/antigravity/jonathan965/growthx-cine-studio/episodes/ep03_quit_goals_2027/audio/script.txt")
-OUT_NB = Path("/home/antigravity/jonathan965/growthx-cine-studio/notebooks/GROWTHx_Cine_Voz_Ep03_Colab.ipynb")
+ROOT_DIR = Path(__file__).resolve().parent.parent
+SCRIPT_PATH = ROOT_DIR / "episodes/ep03_quit_goals_2027/audio/script.txt"
+OUT_NB = ROOT_DIR / "notebooks/GROWTHx_Cine_Voz_Ep03_Colab.ipynb"
 
 
 def md(text: str) -> dict:

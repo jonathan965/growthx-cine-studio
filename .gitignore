@@ -6,3 +6,5 @@ out/
 *.m4a
 *.tmp
 .venv/
+.env
+.env.*

@@ -11,7 +11,8 @@ Pacing target (for 40%+ retention):
 import json
 from pathlib import Path
 
-EP_DIR = Path("/home/antigravity/jonathan965/growthx-cine-studio/episodes/ep02_rewire_brain")
+ROOT_DIR = Path(__file__).resolve().parent.parent
+EP_DIR = ROOT_DIR / "episodes/ep02_rewire_brain"
 WORDS_PATH = EP_DIR / "audio/words.json"
 OUT_JSON = EP_DIR / "episode.json"
 SRT_PATH = EP_DIR / "subtitles_en.srt"
