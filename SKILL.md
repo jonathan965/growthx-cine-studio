@@ -11,7 +11,7 @@ End-to-end production skill and cinematic long-form engine (`1920×1080`, `24 fp
 > - **85 % Wojak Wisdom hybrid narrative frames:** Our 2D orange-beanie protagonist integrated naturally inside moody, cinematic HD photo environments (`16:9`).
 > - **10–15 % PsychToons focal-object punchline frames:** Clean dark textured background + 1 iconic focal object + 2–4 giant bold words.
 > - **ZERO slides, ZERO bullet boxes, ZERO numbered lists, ZERO paragraph subtitles.**
-> - Smooth camera motion on every cut (`zoom_in`, `zoom_out`, `pan_left`, `pan_right`, `drift_up`, `alarm_shake`) + `crop_focus: [cx, cy, zoom]` for dramatic close-ups on the same frame.
+> - Subtle camera motion on every cut (`zoom_in`, `zoom_out`, `pan_left`, `pan_right`, `drift_up`, `alarm_shake`), default `zoom_amount: 0.06` (max `0.08`). Keep `crop_focus: [cx, cy, zoom]` subtle (`<= 1.25x`) and sparse (`<= 35 %` of cuts), matching Episode 1's natural pacing (~7–10 s per cut).
 > - Subtle cinematic vignette (`0.30`) + `1.8 %` shifting film grain unifying 2D art and HD photography.
 
 ---
@@ -58,10 +58,9 @@ Real performance from Episode 1 (*"The 2 AM Motivation Trap"*, first 17 h: `1,60
    - Generate subtle, scene-matched SFX (`alarm`, `footsteps`, `whoosh_soft`, `night_ambience`, soft phrase impacts) and trigger them via `"sfx": [{"name": "...", "at": ...}]` in `episode.json`.
    - Prioritize clean, warm, non-fatiguing audio mixed for **PC & TV** (`66.4 %` of viewers watch on big screens).
 
-3. **Wojak Wisdom Kinetic Text Hook (`0:00 – 0:08` Only):**
-   - During the first **8–10 seconds** only, overlay giant pure white sans-serif (`#FFFFFF`) text — **NO background box**, soft diffuse black drop shadow, progressive fade/wipe synced to `words.json`.
-   - Keep voiceover 100 % natural and conversational; display only the sharpest emotional anchor phrase on screen.
-   - **After 0:08–0:10, remove big kinetic text** to leave the screen clean and cinematic for the rest of the video.
+3. **Kinetic Text Hook (`0:00 – 0:10`) — OFF by Default:**
+   - **Leave `kinetic_hook` disabled by default** — the user adds opening hook titles manually in their own editor for better control and lower token usage.
+   - Only add `"kinetic_hook": {"enabled": true, "cues": [...]}` if the user explicitly asks to render it (pure white sans-serif `#FFFFFF`, no box, soft shadow, cleared after 0:08–0:10).
 
 4. **Always Deliver English `.srt` Subtitles:**
    - Generate `episodes/<ep>/subtitles_en.srt` directly from `audio/words.json` (natural 5–8 word phrases, `<= 42` chars per line, `HH:MM:SS,mmm`) so the user can upload accurate English CC to YouTube Studio (`28.8 %` of channel views use English CC).
@@ -88,14 +87,16 @@ Real performance from Episode 1 (*"The 2 AM Motivation Trap"*, first 17 h: `1,60
 - Export `episodes/<ep>/subtitles_en.srt` from `audio/words.json`.
 
 ### Step 3 — Visual Frames (`episodes/<ep>/frames/`)
-- Generate 10–14 high-resolution `16:9` (`1920×1080`) PNG frames matching the `ep01_day3_trap/frames/` palette:
+- **Calculate the image budget from duration:** aim for ~1 unique `16:9` (`1920×1080`) frame every **12–15 s** (keeping average reuse **`<= 2.5×`**, e.g. ~18–24 unique frames for a 4–5 min video):
   - `85 %` narrative 2D-character-in-HD-photo scenes (`style: "narrative"`).
   - `10–15 %` dark PsychToons focal-object punchline scenes (`style: "punchline"`).
+- **Generate frames directly first** when within Antigravity's practical session/quota limit.
+- **Fallback only when strictly necessary:** if the required count risks running short on quota/tokens, give the user a numbered list of copy-paste prompts (`01_...png`, `02_...png`, ...) so they can generate the remaining frames in Gemini and upload them to Google Drive (`You-tube/`).
 
 ### Step 4 — Phrase-Anchored Cut Sheet (`episodes/<ep>/episode.json`)
 - Anchor every cut using `"start": "say:<unique spoken phrase>"` with a numeric `"fallback_start"`.
-- Reuse frames with `"crop_focus": [cx, cy, zoom]` (e.g., `[0.62, 0.55, 1.32]`) to create fresh close-up cuts every 4–8 seconds without visual monotony.
-- Add `earshot` SFX events per cut and kinetic hook text only in `0:00–0:08`.
+- Follow **Episode 1 subtle pacing** (~7–10 s average cut length): gentle `zoom_amount` (`0.04–0.07`, default `0.06`), `crop_focus` capped at **`<= 1.25×`** and used sparingly (`<= 35 %` of cuts).
+- Add `earshot` SFX events per cut. Keep `kinetic_hook` omitted/disabled unless explicitly requested.
 
 ### Step 5 — Fast Visual QA (`--stills`) & Render
 ```bash

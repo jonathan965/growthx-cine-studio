@@ -243,30 +243,41 @@ class CineRenderer:
                     t_cfg["_at_abs"] = cc["_start"] + float(t_cfg.get("at", 0.35))
                 cc["text"] = t_cfg
 
-        # Resolve optional Wojak Wisdom 0:00–0:08 kinetic hook cues (strictly cleared after max_end <= 10s)
+        # Kinetic hook is OFF by default (user adds 0:00–0:10 hook text in editor).
+        # Opt in only with "kinetic_hook": {"enabled": true, "cues": [...]}.
         kh_cfg = spec.get("kinetic_hook") or {}
         self.hook_max_end = min(10.0, float(kh_cfg.get("max_end", 8.5)))
         self.hook_cues = []
-        hk_idx = 0
-        for hc in kh_cfg.get("cues", []):
-            fb_s = float(hc.get("fallback_start", 0.0))
-            fb_e = float(hc.get("fallback_end", min(self.hook_max_end, fb_s + 3.2)))
-            ts, hk_idx, s_dbg = resolve_time(hc.get("start", fb_s), self.words, fallback=fb_s, min_idx=hk_idx)
-            te, _, _ = resolve_time(hc.get("end", fb_e), self.words, fallback=fb_e, min_idx=hk_idx)
-            ts = max(0.0, min(self.hook_max_end - 0.2, ts))
-            te = max(ts + 0.4, min(self.hook_max_end, te))
-            self.hook_cues.append({
-                "text": str(hc.get("text", "")).strip(),
-                "start": ts,
-                "end": te,
-                "size": int(hc.get("size", 96)),
-                "y": int(hc.get("y", int(self.H * 0.76))),
-                "wipe_dur": float(hc.get("wipe_dur", 0.48)),
-                "fade_out": float(hc.get("fade_out", 0.28)),
-            })
-            print(f"  [KineticHook] '{hc.get('text', '')}' @ {ts:.2f}s->{te:.2f}s ({s_dbg})")
+        if kh_cfg.get("enabled", False):
+            hk_idx = 0
+            for hc in kh_cfg.get("cues", []):
+                fb_s = float(hc.get("fallback_start", 0.0))
+                fb_e = float(hc.get("fallback_end", min(self.hook_max_end, fb_s + 3.2)))
+                ts, hk_idx, s_dbg = resolve_time(hc.get("start", fb_s), self.words, fallback=fb_s, min_idx=hk_idx)
+                te, _, _ = resolve_time(hc.get("end", fb_e), self.words, fallback=fb_e, min_idx=hk_idx)
+                ts = max(0.0, min(self.hook_max_end - 0.2, ts))
+                te = max(ts + 0.4, min(self.hook_max_end, te))
+                self.hook_cues.append({
+                    "text": str(hc.get("text", "")).strip(),
+                    "start": ts,
+                    "end": te,
+                    "size": int(hc.get("size", 96)),
+                    "y": int(hc.get("y", int(self.H * 0.76))),
+                    "wipe_dur": float(hc.get("wipe_dur", 0.48)),
+                    "fade_out": float(hc.get("fade_out", 0.28)),
+                })
+                print(f"  [KineticHook] '{hc.get('text', '')}' @ {ts:.2f}s->{te:.2f}s ({s_dbg})")
+        elif kh_cfg:
+            print("  [KineticHook] OFF by default (set \"enabled\": true to render 0:00-0:10 hook text)")
 
-        print(f"[CineEngine] {len(self.cuts)} cuts over {self.duration:.2f}s (words.json={'loaded' if self.words else 'fallback timings'})")
+        uniq_imgs = len({c.get("image") for c in self.cuts})
+        crop_cuts = sum(1 for c in self.cuts if c.get("crop_focus"))
+        avg_use = len(self.cuts) / max(1, uniq_imgs)
+        print(f"[CineEngine] {len(self.cuts)} cuts, {uniq_imgs} unique imgs ({avg_use:.2f}x avg), {crop_cuts}/{len(self.cuts)} crop_focus, {self.duration:.2f}s (words.json={'loaded' if self.words else 'fallback timings'})")
+        if avg_use > 2.8:
+            print(f"[Style QA Warning] High image reuse ({avg_use:.2f}x/img). Aim for <= 2.5x with more unique frames.")
+        if self.cuts and (crop_cuts / len(self.cuts)) > 0.40:
+            print(f"[Style QA Warning] Heavy crop_focus usage ({crop_cuts}/{len(self.cuts)} cuts). Keep <= 35% for subtle Ep01-style motion.")
 
     def resolve_path(self, rel: str) -> Path:
         p = Path(rel)
@@ -304,10 +315,13 @@ class CineRenderer:
         os_src = self.load_frame_overscan(cut["image"])
         os_h, os_w = (os_src.shape[0], os_src.shape[1]) if cv2 else (os_src.height, os_src.width)
         cam = cut.get("camera", "zoom_in")
-        z_amt = float(cut.get("zoom_amount", 0.08))
-        # Optional crop_focus: [cx, cy, base_zoom] for crisp close-up punch-ins on the same HD frame
+        max_z_amt = float(self.spec.get("max_zoom_amount", 0.08))
+        z_amt = min(max_z_amt, max(0.0, float(cut.get("zoom_amount", 0.06))))
+        # Optional crop_focus: [cx, cy, base_zoom] — clamped to keep zooms subtle like Ep01 (override with max_crop_zoom)
+        max_crop_zoom = float(self.spec.get("max_crop_zoom", 1.25))
         focus = cut.get("crop_focus")
-        base_zoom = float(focus[2]) if (focus and len(focus) >= 3) else 1.0
+        raw_base_zoom = float(focus[2]) if (focus and len(focus) >= 3) else 1.0
+        base_zoom = min(max_crop_zoom, max(1.0, raw_base_zoom))
         px = float(focus[0]) if (focus and len(focus) >= 2) else 0.5
         py = float(focus[1]) if (focus and len(focus) >= 2) else 0.5
 
