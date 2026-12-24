@@ -1,0 +1,189 @@
+{
+  "title": "17 Brutal Truths Nobody Tells You Until You're Behind in Life",
+  "width": 1920,
+  "height": 1080,
+  "fps": 24,
+  "grain": 0.018,
+  "vignette": 0.3,
+  "duration": 239.23,
+  "audio": {
+    "voice": "audio/voice.mp3",
+    "words": "audio/words.json",
+    "music": "assets/backgrounds/ambient_pad.wav",
+    "music_volume": 0.16,
+    "ambience": "assets/sfx/night_ambience.wav",
+    "ambience_volume": 0.08,
+    "sfx_volume": 0.34
+  },
+  "kinetic_hook": {
+    "enabled": false,
+    "cues": []
+  },
+  "cuts": [
+    {
+      "start": 0.0,
+      "fallback_start": 0.0,
+      "style": "narrative",
+      "image": "frames/01_hook_clock.png",
+      "camera": "zoom_in",
+      "zoom_amount": 0.06,
+      "sfx": [
+        {
+          "name": "thud",
+          "at": 0.15,
+          "volume": 0.25
+        }
+      ]
+    },
+    {
+      "start": "say:nobody is coming to save you",
+      "fallback_start": 13.0,
+      "style": "punchline",
+      "image": "frames/02_truth01_nobody_coming.png",
+      "camera": "zoom_in",
+      "zoom_amount": 0.05
+    },
+    {
+      "start": "say:being tired all the time",
+      "fallback_start": 27.0,
+      "style": "narrative",
+      "image": "frames/03_truth02_fake_fatigue.png",
+      "camera": "pan_right",
+      "zoom_amount": 0.06
+    },
+    {
+      "start": "say:comfort is expensive",
+      "fallback_start": 40.0,
+      "style": "narrative",
+      "image": "frames/04_truth03_comfort_invoice.png",
+      "camera": "zoom_out",
+      "zoom_amount": 0.06
+    },
+    {
+      "start": "say:the people around you",
+      "fallback_start": 51.0,
+      "style": "narrative",
+      "image": "frames/05_truth04_kept_small.png",
+      "camera": "zoom_in",
+      "zoom_amount": 0.06
+    },
+    {
+      "start": "say:watching videos about changing",
+      "fallback_start": 63.0,
+      "style": "narrative",
+      "image": "frames/06_truth05_fake_progress.png",
+      "camera": "pan_left",
+      "zoom_amount": 0.06
+    },
+    {
+      "start": "say:you don't actually lack discipline",
+      "fallback_start": 79.0,
+      "style": "narrative",
+      "image": "frames/07_truth06_phone_reach.png",
+      "camera": "zoom_in",
+      "zoom_amount": 0.06
+    },
+    {
+      "start": "say:nobody is thinking about",
+      "fallback_start": 93.0,
+      "style": "narrative",
+      "image": "frames/08_truth07_midnight_replay.png",
+      "camera": "drift_up",
+      "zoom_amount": 0.05
+    },
+    {
+      "start": "say:motivation is a terrible",
+      "fallback_start": 106.0,
+      "style": "punchline",
+      "image": "frames/09_truth08_motivation_partner.png",
+      "camera": "zoom_in",
+      "zoom_amount": 0.05
+    },
+    {
+      "start": "say:waiting until you feel ready",
+      "fallback_start": 120.0,
+      "style": "narrative",
+      "image": "frames/10_truth09_edge_jump.png",
+      "camera": "zoom_in",
+      "zoom_amount": 0.06
+    },
+    {
+      "start": "say:your phone isn't stealing",
+      "fallback_start": 135.0,
+      "style": "punchline",
+      "image": "frames/11_truth10_slot_machine.png",
+      "camera": "zoom_in",
+      "zoom_amount": 0.06
+    },
+    {
+      "start": "say:a boring ordinary tuesday",
+      "fallback_start": 150.0,
+      "style": "narrative",
+      "image": "frames/12_truth11_ordinary_tuesday.png",
+      "camera": "pan_right",
+      "zoom_amount": 0.06
+    },
+    {
+      "start": "say:if you keep defending",
+      "fallback_start": 164.0,
+      "style": "narrative",
+      "image": "frames/13_truth12_defend_excuses.png",
+      "camera": "zoom_out",
+      "zoom_amount": 0.06
+    },
+    {
+      "start": "say:starting over doesn't mean",
+      "fallback_start": 176.0,
+      "style": "narrative",
+      "image": "frames/14_truth13_new_path.png",
+      "camera": "pan_left",
+      "zoom_amount": 0.06
+    },
+    {
+      "start": "say:small unglamorous actions",
+      "fallback_start": 188.0,
+      "style": "narrative",
+      "image": "frames/15_truth14_ten_minutes.png",
+      "camera": "zoom_in",
+      "zoom_amount": 0.06
+    },
+    {
+      "start": "say:rest without guilt",
+      "fallback_start": 201.0,
+      "style": "narrative",
+      "image": "frames/16_truth15_fake_rest.png",
+      "camera": "zoom_out",
+      "zoom_amount": 0.06
+    },
+    {
+      "start": "say:feeling behind in life",
+      "fallback_start": 213.0,
+      "style": "narrative",
+      "image": "frames/17_truth16_fake_timeline.png",
+      "camera": "pan_right",
+      "zoom_amount": 0.06
+    },
+    {
+      "start": "say:one honest year",
+      "fallback_start": 225.0,
+      "style": "narrative",
+      "image": "frames/18_outro_sunrise.png",
+      "camera": "drift_up",
+      "zoom_amount": 0.06
+    },
+    {
+      "start": "say:drop the number that hit",
+      "fallback_start": 238.0,
+      "style": "narrative",
+      "image": "frames/18_outro_sunrise.png",
+      "crop_focus": [
+        0.5,
+        0.45,
+        1.18
+      ],
+      "camera": "zoom_in",
+      "zoom_amount": 0.05,
+      "auto_whoosh": false
+    }
+  ]
+}
